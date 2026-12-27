@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Wi-SUN FAN router node: joins the PAN of an existing border router
- * through the CC14xx RCP on the TRX SPI link, then reports its state.
+ * through the RCP on the SPI link, then reports its state.
  * With the Wi-SUN L2 the node is a Zephyr network interface: it opens a
  * TCP connection to a server behind the border router, and zperf
  * (iperf 2) servers on UDP and TCP port 5001 take throughput tests.

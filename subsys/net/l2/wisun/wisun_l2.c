@@ -311,7 +311,7 @@ static void wisun_l2_iface_init(struct net_if *iface)
 NET_L2_INIT(WISUN_L2, wisun_l2_recv, wisun_l2_send, wisun_l2_enable, wisun_l2_flags);
 
 /*
- * The stack reaches the CC14xx RCP through its own TRX SPI link, so there is
+ * The stack reaches the RCP through its own SPI link, so there is
  * no radio driver device to attach the interface to: the L2 provides it.
  */
 static const struct net_if_api wisun_l2_if_api = {

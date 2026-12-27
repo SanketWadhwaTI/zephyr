@@ -58,7 +58,7 @@ A node and a border router join only when both use the same PHY mode and channel
 
 | Host SoC | CPU | Boards | Radio | Host PC |
 | --- | --- | --- | --- | --- |
-| MSPM0G3519 | Arm Cortex-M0+ | LP-MSPM0G3519 LaunchPad with the BP-EM-CC1407 BoosterPack (shield `ti_bp_em_cc1407`) | CC1407 with the Wi-SUN RCP firmware | Ubuntu 22.04 |
+| MSPM0G3519 | Arm Cortex-M0+ | LP-MSPM0G3519 LaunchPad with the BP-EM-CC1407 BoosterPack | CC1407 with the Wi-SUN RCP firmware | Ubuntu 22.04 |
 
 The LP-MSPM0G3519 is the only host board of this release.
 
@@ -75,7 +75,7 @@ The LP-MSPM0G3519 is the only host board of this release.
 | RCP host | Host side of TI's split-MAC RCP protocol |
 | MT framing and SPI link | Message framing and the SPI transport to the RCP: chunking, sequence numbers, flow control, reset |
 | Platform port | Stack event loop on a Zephyr thread, timers, entropy, saved state through Zephyr settings, stack trace through Zephyr logging |
-| Shield | Devicetree node of the CC1407 on the BoosterPack connector: SPI, interrupt and reset lines |
+| Devicetree | One `ti,wisun-rcp` node on a SPI bus: chip select, interrupt and reset lines |
 
 ### 2. Features
 
@@ -97,8 +97,8 @@ The LP-MSPM0G3519 is the only host board of this release.
 
 ### 3. RCP reset
 
-- The host resets the RCP through the reset line of the shield when the stack starts, so the RCP keeps no state from the previous run.
-- The reset line is part of the shield. No extra wiring or option is needed.
+- The host resets the RCP through the reset line when the stack starts, so the RCP keeps no state from the previous run.
+- The reset line is part of the `ti,wisun-rcp` devicetree node. No extra wiring or option is needed.
 
 ### 4. SUN OFDM (under development)
 
@@ -227,7 +227,7 @@ The hardware tests ran on the development tree. The release branch was checked f
 | --- | --- |
 | Get the code, build, flash and set up the router node: hardware, flashing both chips, configuration, PHY tables, certificates, troubleshooting | The README of the router node sample (`samples/net/wisun/router_node`) |
 | Understand the stack port: layers, Kconfig options, porting to another board | The README of the stack port (module `ti-wisun-nanostack`) |
-| Look up the shield and its pins | The documentation of the shield `ti_bp_em_cc1407` |
+| Look up the SPI node of the RCP | The devicetree binding `ti,wisun-rcp` |
 | Set up the Linux host as border router | The Linux host release notes and the board guides named there |
 
 ## Quick path

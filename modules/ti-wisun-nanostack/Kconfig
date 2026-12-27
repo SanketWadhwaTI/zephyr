@@ -32,12 +32,12 @@ source "subsys/logging/Kconfig.template.log_config"
 endif # WISUN_NV_SETTINGS
 
 menuconfig WISUN_RCP_LINK
-	bool "CC14xx RCP link (TRX SPI + MT framing)"
+	bool "Wi-SUN RCP link (SPI + MT framing)"
 	depends on SPI && GPIO
 	help
-	  Host side of the link to a CC14xx running the Wi-SUN RCP image:
+	  Host side of the link to a radio running the Wi-SUN RCP image:
 	  the TRX SPI transport (chunking, sequence numbers, FLOW, RESET) on
-	  the ti,cc14xx-trx devicetree node, and MT framing on top of it.
+	  the ti,wisun-rcp devicetree node, and MT framing on top of it.
 	  Selected by WISUN_RCP_HOST. It does not depend on the Wi-SUN stack
 	  and can be enabled on its own.
 
@@ -107,14 +107,14 @@ source "subsys/logging/Kconfig.template.log_config"
 endif # WISUN_RCP_LINK
 
 menuconfig WISUN_RCP_HOST
-	bool "TI Wi-SUN FAN host (Nanostack) over a CC14xx RCP"
+	bool "TI Wi-SUN FAN host (Nanostack) over a SPI RCP"
 	depends on SPI && GPIO
 	select WISUN_RCP_LINK
 	select CPP if WISUN_RCP_HOST_CPP_TIMER
 	help
 	  Runs the TI Wi-SUN FAN stack (TI Nanostack, upper MAC included) on
-	  the Zephyr host and drives a CC14xx RCP running TIMAC (lower MAC,
-	  frequency hopping) over the TRX SPI link (ti,cc14xx-trx node).
+	  the Zephyr host and drives an RCP running TIMAC (lower MAC,
+	  frequency hopping) over the TRX SPI link (ti,wisun-rcp node).
 	  The stack sources are taken unchanged from the west project
 	  ti-wisun-nanostack and the TI RCP host files from
 	  rcp_host in this directory; the rest of this glue directory adds
@@ -479,9 +479,9 @@ config WISUN_RCP_HOST_PHY_MTU
 	help
 	  Largest MAC frame (PSDU) the host builds. It must not be larger
 	  than the largest PSDU of the RCP image: 2047 bytes for the layered
-	  CC1407 image rcp_trx.out, 704 bytes for the older FSK-only image
+	  image rcp_trx.out, 704 bytes for the older FSK-only image
 	  1407_rcp.out (RCP_RX_SLOT_BYTES less its 9 bytes of PHY header and
-	  metadata). Set 704 when the CC1407 runs 1407_rcp.out. With 2047 a
+	  metadata). Set 704 when the RCP runs 1407_rcp.out. With 2047 a
 	  1200 byte datagram goes out as one frame instead of two fragments.
 
 	  It cannot be smaller than about 680: the stack sends its EAP-TLS

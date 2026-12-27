@@ -5,7 +5,7 @@
 # the stack sources are used unchanged from the west project ti-wisun-nanostack
 # (modules/lib/ti-wisun-nanostack in the workspace); this directory is added
 # by the top level CMakeLists.txt and adds the Zephyr platform layer
-# (platform/), the TRX SPI link and MT transport to the CC14xx RCP
+# (platform/), the TRX SPI link and MT transport to the RCP
 # (platform/link, platform/mt) and the stack build configuration headers
 # (platform/config). Network settings are Kconfig (CONFIG_WISUN_*) and the
 # device credentials are the application's PEM files.
@@ -20,7 +20,7 @@ if(CONFIG_WISUN_NV_SETTINGS)
   zephyr_library_include_directories(platform/include)
 endif()
 
-# RCP link: TRX SPI transport and MT framing to the CC14xx RCP. Independent of
+# RCP link: TRX SPI transport and MT framing to the RCP. Independent of
 # the stack. WISUN_RCP_HOST selects it.
 if(CONFIG_WISUN_RCP_LINK)
   zephyr_library_named(wisun_rcp_link)

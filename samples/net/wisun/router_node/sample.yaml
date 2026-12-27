@@ -1,5 +1,5 @@
 sample:
-  name: Wi-SUN FAN router node (TI Nanostack + CC14xx RCP)
+  name: Wi-SUN FAN router node (TI Nanostack + RCP over SPI)
 common:
   tags:
     - net

@@ -6,7 +6,7 @@
 
 /**
  * @file
- * @brief Wi-SUN FAN public API (TI Wi-SUN stack on the host, CC14xx RCP)
+ * @brief Wi-SUN FAN public API (TI Wi-SUN stack on the host, RCP over SPI)
  *
  * Router node role. With CONFIG_NET_L2_WISUN the node is also a Zephyr network
  * interface (L2 WISUN), started when the interface is brought up, and the

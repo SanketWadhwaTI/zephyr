@@ -3,9 +3,41 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  *
- * Memory layout of the Wi-SUN router node on the LP-MSPM0G3519. The CC14xx
- * wiring is the ti_bp_em_cc1407 shield.
+ * Wi-SUN router node on the LP-MSPM0G3519: the RCP on SPI1 and the memory
+ * layout.
  */
+
+/*
+ * Wi-SUN RCP board on BoosterPack Module 1 (J1-J4):
+ *
+ *   Signal    BP pin   MCU pin
+ *   SCLK         7     PB31 (the board's SPI1 default is PB9)
+ *   POCI        14     PB7
+ *   PICO        15     PB8
+ *   CS_N        18     PB6
+ *   INT         23     PA27
+ *   RESET_N     36     PB4
+ */
+&spi1 {
+	status = "okay";
+	pinctrl-0 = <&spi1_sclk_pb31 &spi1_pico_pb8 &spi1_poci_pb7>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpiob 6 GPIO_ACTIVE_LOW>;
+
+	wisun_rcp: wisun-rcp@0 {
+		compatible = "ti,wisun-rcp";
+		reg = <0>;
+		spi-max-frequency = <4000000>;
+		int-gpios = <&gpioa 27 GPIO_ACTIVE_LOW>;
+		/* Driven high to run, low to reset */
+		reset-gpios = <&gpiob 4 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+/* SPI0 is not wired to the RCP; keep it off so its CS pin (PA8) stays free */
+&spi0 {
+	status = "disabled";
+};
 
 /*
  * The Wi-SUN router image (about 360 KB of code) needs both flash banks.

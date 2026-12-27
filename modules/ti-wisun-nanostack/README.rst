@@ -24,8 +24,7 @@ through a Zephyr network interface (Wi-SUN L2) with standard Zephyr UDP and TCP 
 Current scope:
 
 * Role: router node. The border router role is not supported on the host.
-* Host board: LP-MSPM0G3519 with the ``ti_bp_em_cc1407`` shield (BP-EM-CC1407). Other boards need
-  only devicetree and Kconfig, see `Porting to another host board`_.
+* Host board: LP-MSPM0G3519 with the BP-EM-CC1407 board. Other boards need only devicetree and Kconfig, see `Porting to another host board`_.
 * PHY: all 24 SUN FSK profiles of TI SysConfig for North America, Brazil, Japan and Europe, a
   custom FSK PHY, and six SUN OFDM profiles for North America (option 1 MCS3 to MCS6, 800 to
   2400 kbps, and option 2 MCS5 and MCS6, 800 and 1200 kbps). OFDM needs the layered RCP image.
@@ -89,7 +88,7 @@ Stack layers
    * - MT and TRX link
      - :zephyr_file:`modules/ti-wisun-nanostack/platform`
      - Message framing and the SPI transport (chunking, sequence numbers, flow control, reset) to
-       the ``ti,cc14xx-trx`` devicetree node.
+       the ``ti,wisun-rcp`` devicetree node.
    * - Platform port
      - :zephyr_file:`modules/ti-wisun-nanostack/platform`
      - Nanostack event loop on a Zephyr thread, timers, entropy, saved state through Zephyr
@@ -164,16 +163,25 @@ The module is enabled with Kconfig. A minimal router node:
    CONFIG_NET_SOCKETS=y
 
 :kconfig:option:`CONFIG_WISUN_RCP_HOST` selects :kconfig:option:`CONFIG_WISUN_RCP_LINK` (the SPI
-link to the RCP), which is the only user of the ``ti,cc14xx-trx`` devicetree node. Zephyr's own
+link to the RCP), which is the only user of the ``ti,wisun-rcp`` devicetree node. Zephyr's own
 mbed TLS (``CONFIG_MBEDTLS``) must stay disabled: the stack links its own mbed TLS 2.22.
 
-The devicetree needs a ``ti,cc14xx-trx`` node on an SPI bus, with ``int-gpios`` and
-``reset-gpios``. The ``ti_bp_em_cc1407`` shield provides it for boards with a BoosterPack
-connector:
+The devicetree needs one ``ti,wisun-rcp`` node on any SPI bus, normally in the board overlay of the
+application. The pins below are those of the LP-MSPM0G3519:
 
-.. code-block:: bash
+.. code-block:: devicetree
 
-   west build -b <board> <app> -- -DSHIELD=ti_bp_em_cc1407
+   &spi1 {
+           cs-gpios = <&gpiob 6 GPIO_ACTIVE_LOW>;
+
+           wisun_rcp: wisun-rcp@0 {
+                   compatible = "ti,wisun-rcp";
+                   reg = <0>;
+                   spi-max-frequency = <4000000>;
+                   int-gpios = <&gpioa 27 GPIO_ACTIVE_LOW>;
+                   reset-gpios = <&gpiob 4 GPIO_ACTIVE_HIGH>;
+           };
+   };
 
 The application API:
 
@@ -351,8 +359,8 @@ Porting to another host board
 
 The module sources name no board, SoC or pin. A new host board needs:
 
-* a ``ti,cc14xx-trx`` devicetree node (SPI bus, chip select, ``int-gpios``, ``reset-gpios``), for
-  example from the ``ti_bp_em_cc1407`` shield and the board's ``boosterpack_connector.dtsi``,
+* a ``ti,wisun-rcp`` devicetree node on an SPI bus, with chip select, ``int-gpios`` and
+  ``reset-gpios``, in the board overlay of the application,
 * ``chosen { zephyr,entropy = ... }``,
 * a ``storage_partition`` for the saved state,
 * enough RAM for :kconfig:option:`CONFIG_WISUN_RCP_HOST_HEAP_SIZE`, plus about 21 KB of free libc
@@ -379,5 +387,5 @@ References
 * Wi-SUN Alliance: https://wi-sun.org
 * Zephyr networking: :ref:`networking`
 * Router node sample: :zephyr_file:`samples/net/wisun/router_node/README.rst`
-* BP-EM-CC1407 shield: :zephyr_file:`boards/shields/ti_bp_em_cc1407/doc/index.rst`
+* RCP devicetree binding: :zephyr_file:`dts/bindings/misc/ti,wisun-rcp.yaml`
 * TI Nanostack repository: *GitHub link to be added*

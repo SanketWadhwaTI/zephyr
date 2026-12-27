@@ -401,8 +401,8 @@ static int bringup(void)
 
 	/*
 	 * rcp_host_helpers.c announces RF_MTU = 2047 (Linux host value). The
-	 * CC1407 RCP carries at most a 704 byte PSDU, so cap it before the MAC
-	 * (ns_sw_mac_create) sizes its buffers from it.
+	 * RCP image may carry less (CONFIG_WISUN_RCP_HOST_PHY_MTU), so cap it
+	 * before the MAC (ns_sw_mac_create) sizes its buffers from it.
 	 */
 	arm_device_driver_list_s *drv = arm_net_phy_driver_pointer(device_id);
 

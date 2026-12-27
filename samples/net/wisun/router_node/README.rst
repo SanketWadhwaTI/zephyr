@@ -92,9 +92,8 @@ Wiring between the two boards (already made by the BoosterPack connector):
      - PB4
      - GPIO output: low holds the CC1407 in reset
 
-SPI runs at 4 MHz, mode 0, MSB first. The CC1407 board is a Zephyr shield,
-``boards/shields/ti_bp_em_cc1407``, written against BoosterPack pin numbers. The MCU pins come from
-the host board's ``boosterpack_connector.dtsi``.
+SPI runs at 4 MHz, mode 0, MSB first. The wiring is one ``ti,wisun-rcp``
+devicetree node on SPI1, in ``boards/lp_mspm0g3519.overlay`` of this sample.
 
 `Porting to another host board`_ describes what another host board needs.
 
@@ -1348,8 +1347,8 @@ things, all taken from devicetree and Kconfig:
 
    * - Needed
      - Taken from
-   * - SPI bus, chip select, INT and RESET of the CC14xx
-     - The ``ti,cc14xx-trx`` devicetree node
+   * - SPI bus, chip select, INT and RESET of the RCP
+     - The ``ti,wisun-rcp`` devicetree node
    * - Entropy for the stack and its TLS
      - ``chosen zephyr,entropy``
    * - Flash for the saved state
@@ -1365,22 +1364,17 @@ A new host board needs no source change. Its details are in these places:
 
    * - File
      - Content
-   * - ``boards/<vendor>/<board>/boosterpack_connector.dtsi``
-     - The host's BoosterPack connector: MCU pin of each header pin (``boosterpack_header``) and the
-       SPI controller of pins 7, 14, 15 (``boosterpack_spi``). Part of the board, used by every
-       BoosterPack.
-   * - ``boards/shields/ti_bp_em_cc1407/boards/<board>.overlay``
-     - Only if the host differs from the standard connector (shared SPI bus, a pin not connected).
-       See the shield's ``doc/index.rst``.
    * - ``samples/net/wisun/router_node/boards/<board>.overlay``
-     - Memory layout: code partition, ``storage_partition``, and the ``SRAM1`` region if the heap
+     - The ``ti,wisun-rcp`` node on an SPI bus: chip select, ``int-gpios`` and ``reset-gpios``, and
+       the SPI pins if they differ from the board's. Copy it from ``lp_mspm0g3519.overlay``.
+       Memory layout: code partition, ``storage_partition``, and the ``SRAM1`` region if the heap
        goes to a second RAM bank. Not needed if the board's own layout fits.
    * - ``samples/net/wisun/router_node/boards/<board>.conf``
      - Sizes: ``CONFIG_SETTINGS_NVS_SECTOR_COUNT`` (storage size / flash sector size),
        ``CONFIG_WISUN_RCP_HOST_HEAP_SIZE``, ``CONFIG_WISUN_RCP_HOST_HEAP_IN_SRAM1``.
 
-``<board>`` is the board name, with the SoC qualifier when the board has several. The samples add
-the ``ti_bp_em_cc1407`` shield themselves, so the build command only changes in ``-b <board>``.
+``<board>`` is the board name, with the SoC qualifier when the board has several. No shield
+is needed, so the build command only changes in ``-b <board>``.
 
 Checks on the new board:
 

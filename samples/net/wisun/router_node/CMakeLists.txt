@@ -3,11 +3,6 @@
 
 cmake_minimum_required(VERSION 3.20.0)
 
-# The CC1407 BoosterPack on the host board: boards/shields/ti_bp_em_cc1407
-if(NOT "ti_bp_em_cc1407" IN_LIST SHIELD)
-  list(APPEND SHIELD ti_bp_em_cc1407)
-endif()
-
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(wisun_router_node)
 

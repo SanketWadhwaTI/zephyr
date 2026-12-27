@@ -5,8 +5,8 @@
  * Zephyr backend for the TRX SPI RCP link (trx_spi_core.c / trx_spi_link.c,
  * imported unchanged from lprf-dallas-wisun-wfantund host-poc).
  *
- * Owns the "ti,cc14xx-trx" devicetree node directly: SPI, INT
- * (TRX_HOST_SPI_INT, active low) and RESET. One service thread
+ * Owns the "ti,wisun-rcp" devicetree node directly: SPI, INT
+ * (active low) and RESET. One service thread
  * drains INT-signalled response blocks; MT TX runs in the caller's thread and
  * shares the bus through a mutex, exactly like the Linux linux_spi.c layer.
  */
@@ -25,10 +25,10 @@
 
 LOG_MODULE_REGISTER(wisun_rcp_host_link, CONFIG_WISUN_RCP_HOST_LINK_LOG_LEVEL);
 
-#define TRX_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(ti_cc14xx_trx)
+#define TRX_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(ti_wisun_rcp)
 
 #if !DT_NODE_EXISTS(TRX_NODE)
-#error "No ti,cc14xx-trx node: see boards/shields/ti_bp_em_cc1407/doc/index.rst"
+#error "No ti,wisun-rcp node: see dts/bindings/misc/ti,wisun-rcp.yaml"
 #endif
 
 static const struct spi_dt_spec trx_spi =
@@ -36,7 +36,7 @@ static const struct spi_dt_spec trx_spi =
 					  SPI_HOLD_ON_CS);
 /* SPI_HOLD_ON_CS: CS stays asserted after a transfer until spi_release_dt(), which lets
  * ops_read_block() read the header of a block and then the rest of it in one CS cycle. */
-static const struct gpio_dt_spec trx_int = GPIO_DT_SPEC_GET(TRX_NODE, trx_host_spi_int_gpios);
+static const struct gpio_dt_spec trx_int = GPIO_DT_SPEC_GET(TRX_NODE, int_gpios);
 static const struct gpio_dt_spec trx_reset = GPIO_DT_SPEC_GET(TRX_NODE, reset_gpios);
 
 static struct trx_rcp_link link;
